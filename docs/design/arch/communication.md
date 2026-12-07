@@ -3,7 +3,7 @@ name: "communication"
 description: "Communication design documentation for SCAP."
 version: "1.0"
 created: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # SCAP Communication Design
@@ -32,7 +32,7 @@ SCAP 当前确认的通信策略为：
 
 | Protocol/Mechanism | Scope | Transport | Serialization | Reliability Strategy | Rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| In-process Rust API | In-process | Function call | Rust types | Result + AppError | 已确认 |
+| In-process Rust API | In-process | Function call | Rust types | Result + CoreAppError | 已确认 |
 | Internal Event Bus | In-process | TBD | TBD | TBD | 已确认“存在内部总线” |
 | External Event Bus (optional) | Cross-app | TBD | TBD | TBD | 已确认“可选能力” |
 
@@ -40,9 +40,9 @@ SCAP 当前确认的通信策略为：
 
 | Interface Name | Caller | Callee | Input | Output | Timeout | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `Scap` facade API | Host/View/CLI | Core API | typed command/query | `Result<T, AppError>` | TBD | 已确认 |
+| `Scap` facade API | Host/View/CLI | Core API | typed command/query | `CoreAppResult<T>` | TBD | 已确认 |
 | `EventBus::subscribe(...)` | Host/App/Core modules | EventBus service | topic/filter | subscription handle | TBD | 已确认对上开放订阅 |
-| `EventBus::publish(...)` | Core / authorized app | EventBus service | event payload | `Result<(), AppError>` | TBD | publish 受权限控制 |
+| `EventBus::publish(...)` | Core / authorized app | EventBus service | event payload | `CoreAppResult<()>` | TBD | publish 受权限控制 |
 
 ## Message and Event Definitions
 
@@ -56,7 +56,7 @@ SCAP 当前确认的通信策略为：
 
 | Error Category | Typical Cause | Detection | Recovery Strategy | User Impact |
 | :--- | :--- | :--- | :--- | :--- |
-| Permission Denied | 未授权 publish | policy check | deny + return AppError | 操作拒绝 |
+| Permission Denied | 未授权 publish | policy check | deny + return CoreAppError | 操作拒绝 |
 | Timeout | TBD | TBD | TBD | TBD |
 | Transport Error | TBD | TBD | TBD | TBD |
 | Validation Error | TBD | TBD | TBD | TBD |

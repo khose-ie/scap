@@ -3,7 +3,7 @@ name: "decisions"
 description: "Architecture decision records for SCAP."
 version: "1.0"
 created: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # Architecture Decisions Documentation
@@ -52,3 +52,12 @@ updated: "2026-12-06"
 
 - Q: V1 首阶段范围是什么？
   A: 配置管理、数据持久化管理、缓存管理、日志、插件管理与权限、后台线程管理、窗口管理与基础 UI 组件、打包发布。
+
+- Q: 统一错误结果与错误类型如何定义？
+  A: 使用 `CoreAppResult<T> = Result<T, CoreAppError>`；`CoreAppError` 为按 core 模块聚合的枚举（如 `Common(...)`、`Configuration(...)`）；各模块错误类型实现 `CoreModuleError` trait，统一提供 `code/message/description`。
+
+- Q: 错误码格式如何定义？
+  A: 不使用 `u32` 数值码作为对外规范，改为全大写字符串错误码（`CoreModuleError::code() -> &'static str`）。
+
+- Q: 新增模块时如何扩展错误体系？
+  A: 若新模块存在模块特有错误（不止 `CoreAppError::Common`），必须新增模块专属错误类型并实现 `CoreModuleError`，同时在 `CoreAppError` 中新增该模块对应的枚举变体。

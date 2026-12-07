@@ -3,7 +3,7 @@ name: "architecture"
 description: "Architecture design for SCAP (Simple Common Application Platform)."
 version: "1.0"
 created: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # SCAP Architecture Design
@@ -136,11 +136,12 @@ SCAP 采用混合通信模式：
 
 ## Error Handling Strategies
 
-- **统一错误类型**：全局采用 `Result<T, AppError>`。
+- **统一错误类型**：全局采用 `CoreAppResult<T> = Result<T, CoreAppError>`。
 - **错误传播**：沿 API 边界向上返回，避免静默吞错。
 - **用户可见错误**：由 view/app 层转换为可读提示。
 - **系统错误**：结构化日志记录，支持诊断追踪。
 - **致命错误**：按宿主策略处理（退出、重启、告警）。
+- **模块扩展规则**：新增模块若存在模块特有错误（不止 `CoreAppError::Common`），必须新增模块专属错误类型并实现 `CoreModuleError`，同时在 `CoreAppError` 中新增对应枚举变体。
 
 ## Observability and Diagnostics
 

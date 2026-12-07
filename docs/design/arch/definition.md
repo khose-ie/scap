@@ -3,7 +3,7 @@ name: "definition"
 description: "Common definition documentation for SCAP."
 version: "1.0"
 created: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # SCAP Common Definition
@@ -12,11 +12,16 @@ updated: "2026-12-06"
 
 当前已确认：
 
-- 全系统采用统一错误模式：`Result<T, AppError>`。
+- 全系统采用统一错误模式：`CoreAppResult<T> = Result<T, CoreAppError>`。
+- 统一模块错误接口：`CoreModuleError`。
+- 错误码采用全大写字符串（`code()` 返回 `&'static str`）。
+- 新增模块若存在模块特有错误（不止 `CoreAppError::Common`），必须定义该模块专属错误类型、实现 `CoreModuleError`，并在 `CoreAppError` 中新增对应枚举变体。
 
 | Error Type | Description |
 | :--- | :--- |
-| `AppError` | 统一错误类型（细分枚举 TBD） |
+| `CoreModuleError` | 模块错误统一接口：`code/message/description` |
+| `CoreAppError` | 聚合枚举：按 core 模块归一化错误类型 |
+| `CoreAppResult<T>` | 统一结果类型别名 |
 
 ## Interfaces
 
@@ -30,11 +35,16 @@ updated: "2026-12-06"
 | event stream contract | view 与 core 的事件流契约 |
 | EventBus subscribe | 对上层 app 开放 |
 | EventBus publish | 受权限策略控制 |
+| `CoreModuleError::code()` | 返回全大写字符串错误码 |
+| `CoreModuleError::message()` | 内部使用消息 |
+| `CoreModuleError::description()` | 外部使用描述 |
 
 ## Data Structures
 
 | Structure | Description |
 | :--- | :--- |
+| `CoreAppError` | 枚举聚合各模块错误（如 `Common(...)`、`Configuration(...)`） |
+| `CoreModuleError` | trait：`code/message/description` |
 | `Scope` | 配置作用域概念（具体结构 TBD） |
 | `ConfigKey` | 配置键概念（具体规则 TBD） |
 | `ConfigValue` | 配置值概念（具体类型系统 TBD） |
@@ -42,7 +52,7 @@ updated: "2026-12-06"
 
 ## To be Discussed
 
-- `AppError` 子类型及错误码规范。
+- 各模块字符串错误码命名规范与注册表细则。
 - command/query 统一签名细节。
 - 事件对象标准字段与版本兼容规则。
 - 配置值类型系统与序列化边界。
