@@ -3,7 +3,7 @@ name: "definition"
 description: "Common definition documentation for SCAP."
 version: "1.0"
 created: "2026-12-06"
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 # SCAP Common Definition
@@ -23,6 +23,12 @@ updated: "2026-12-07"
 | `CoreAppError` | 聚合枚举：按 core 模块归一化错误类型 |
 | `CoreAppResult<T>` | 统一结果类型别名 |
 
+`CoreModuleError` 方法语义：
+
+- `code()`：返回全大写字符串错误码（`&'static str`）。
+- `message()`：内部使用消息。
+- `description()`：外部使用描述。
+
 ## Interfaces
 
 当前已确认接口边界：
@@ -35,9 +41,6 @@ updated: "2026-12-07"
 | event stream contract | view 与 core 的事件流契约 |
 | EventBus subscribe | 对上层 app 开放 |
 | EventBus publish | 受权限策略控制 |
-| `CoreModuleError::code()` | 返回全大写字符串错误码 |
-| `CoreModuleError::message()` | 内部使用消息 |
-| `CoreModuleError::description()` | 外部使用描述 |
 
 ## Data Structures
 
