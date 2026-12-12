@@ -3,7 +3,7 @@ name: "communication"
 description: "Communication design documentation for SCAP."
 version: "1.0"
 created: "2026-12-06"
-updated: "2026-12-07"
+updated: "2026-12-10"
 ---
 
 # SCAP Communication Design
@@ -14,6 +14,9 @@ SCAP 当前确认的通信策略为：
 
 - core 内部采用“同步直调为主 + 异步事件总线为辅”；
 - EventBusService 是 core 内建服务；
+- 调用 `PlatformCore::initialize_async_communication()` 后，内部与外部异步通信能力同时开启；
+- 异步通信默认创建一个内部线程，并由 `PlatformCore` 持有；
+- 异步通信未初始化时，异步 API 返回明确错误，不隐式初始化或降级为同步调用；
 - 对上层 app 默认开放 subscribe；
 - app 的 publish 受权限策略控制；
 - 跨 app 消息属于可选能力（External Bus）。
@@ -41,6 +44,7 @@ SCAP 当前确认的通信策略为：
 | Interface Name | Caller | Callee | Input | Output | Timeout | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `Scap` facade API | Host/View/CLI | Core API | typed command/query | `CoreAppResult<T>` | TBD | 已确认 |
+| `PlatformCore::initialize_async_communication()` | Host App | Async Communication | None | `CoreAppResult<&'static PlatformCore>` | TBD | 同时开启内部与外部异步能力，默认创建一个内部线程 |
 | `EventBus::subscribe(...)` | Host/App/Core modules | EventBus service | topic/filter | subscription handle | TBD | 已确认对上开放订阅 |
 | `EventBus::publish(...)` | Core / authorized app | EventBus service | event payload | `CoreAppResult<()>` | TBD | publish 受权限控制 |
 
@@ -89,6 +93,7 @@ SCAP 当前确认的通信策略为：
 
 ## To be Discussed
 
+- 异步通信线程的具体运行时模型、队列、timeout 与 cancellation。
 - EventBus 投递语义（at-most-once / at-least-once / 顺序粒度）。
 - 外部总线适配技术方案（IPC/broker）与启用门槛。
 - topic 命名规范与命名空间隔离规则。

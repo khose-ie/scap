@@ -3,7 +3,7 @@ name: "definition"
 description: "Common definition documentation for SCAP."
 version: "1.0"
 created: "2026-12-06"
-updated: "2026-12-08"
+updated: "2026-12-10"
 ---
 
 # SCAP Common Definition
@@ -37,6 +37,9 @@ updated: "2026-12-08"
 | :--- | :--- |
 | `Scap` facade | core 统一对外入口 |
 | `Scap::config()` | 配置能力入口 |
+| `scap_core::core()` | 返回进程内唯一的 `&'static PlatformCore` |
+| `PlatformCore::initialize_async_communication()` | 按需初始化异步通信，并返回 `CoreAppResult<&'static PlatformCore>` |
+| `PlatformCore::initialize_<module>()` | 按需初始化可选 core 模块，并返回 `CoreAppResult<&'static PlatformCore>` |
 | command/query contract | view 与 core 的类型化命令/查询契约 |
 | event stream contract | view 与 core 的事件流契约 |
 | EventBus subscribe | 对上层 app 开放 |
@@ -59,3 +62,5 @@ updated: "2026-12-08"
 - command/query 统一签名细节。
 - 事件对象标准字段与版本兼容规则。
 - 配置值类型系统与序列化边界。
+- `PlatformCore` shutdown/reinitialize 生命周期。
+- 各模块字符串错误码具体注册值。

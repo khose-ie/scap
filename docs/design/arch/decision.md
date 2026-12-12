@@ -3,7 +3,7 @@ name: "decisions"
 description: "Architecture decision records for SCAP."
 version: "1.0"
 created: "2026-12-06"
-updated: "2026-12-07"
+updated: "2026-12-10"
 ---
 
 # Architecture Decisions Documentation
@@ -61,3 +61,21 @@ updated: "2026-12-07"
 
 - Q: 新增模块时如何扩展错误体系？
   A: 若新模块存在模块特有错误（不止 `CoreAppError::Common`），必须新增模块专属错误类型并实现 `CoreModuleError`，同时在 `CoreAppError` 中新增该模块对应的枚举变体。
+
+- Q: Core 如何向宿主应用提供进程级入口？
+  A: 使用 `scap_core::core() -> &'static PlatformCore`；每个进程只返回同一个静态实例。
+
+- Q: 可选 Core 能力何时初始化？
+  A: `core()` 只构造静态骨架；各可选能力由宿主显式调用 `PlatformCore::initialize_*()` 初始化。
+
+- Q: 模块初始化如何处理重复调用与并发调用？
+  A: 重复调用幂等返回同一 core 引用；并发调用采用 single-flight，只有一个调用执行初始化，其余调用共享结果。
+
+- Q: 模块初始化失败后如何处理？
+  A: 不自动重试，由用户后续显式调用重试；已成功初始化的依赖保持已初始化状态。
+
+- Q: 异步通信能力如何初始化？
+  A: 通过 `PlatformCore::initialize_async_communication()` 统一开启内部与外部异步通信能力，默认创建一个由 `PlatformCore` 持有的内部线程。异步能力未初始化时，异步 API 返回明确错误。
+
+- Q: Core shutdown/reinitialize 如何设计？
+  A: TBD，后续另行功能设计。

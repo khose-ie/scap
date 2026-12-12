@@ -1,0 +1,30 @@
+* text=auto eol=lf
+
+*.rs        text eol=lf
+
+Cargo.toml  text eol=lf
+Cargo.lock  text eol=lf
+*.toml      text eol=lf
+
+*.md        text eol=lf
+docs/**     text eol=lf
+*.ron       text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.sh        text eol=lf
+
+target/             export-ignore
+target/**           binary
+*.rlib              binary
+*.rmeta             binary
+*.dSYM/             binary
+*.so                binary
+*.dylib             binary
+*.dll               binary
+*.exe               binary
+*.a                 binary
+*.o                 binary
+
+.vscode/            export-ignore
+.idea/              export-ignore
+.DS_Store           export-ignore
